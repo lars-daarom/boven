@@ -3,6 +3,11 @@ import {merc,lonlat,afstand,koers} from './geo.js';
 import {klem} from './veer.js';
 export const nu=()=>performance.now()/1000;
 const OMTREK=40075016.686;
+// Brug: een onzichtbaar pagina'tje op het doorgeefadres dat de verzoeken voor ons doet
+const bruggen=new Map();
+function brug(adres){if(!bruggen.has(adres))bruggen.set(adres,new Promise((ok,nee)=>{const f=document.createElement('iframe'),w=new Map();let n=0;f.src=adres+'/brug.html';f.title='Vluchtdata';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;width:1px;height:1px;left:-9px;top:0;border:0;opacity:0;pointer-events:none';
+  const k=setTimeout(()=>{f.remove();bruggen.delete(adres);nee(Error('brug'))},9000);addEventListener('message',e=>{if(e.origin!==adres||e.source!==f.contentWindow)return;if(e.data.brug){clearTimeout(k);ok(pad=>new Promise((g,x)=>{const id=++n,t=setTimeout(()=>{w.delete(id);x(Error('tijd'))},12000);w.set(id,d=>{clearTimeout(t);w.delete(id);d.data?g(d.data):x(Error(d.fout))});f.contentWindow.postMessage({id,pad},adres)}))}else w.get(e.data.id)?.(e.data)});document.body.append(f)}));return bruggen.get(adres)}
+async function haal(basis,pad){if(basis.startsWith('brug:'))return(await brug(basis.slice(5)))(pad);const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const r=await fetch(basis+pad,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}}
 export class Lucht{
   constructor(types,meta){this.types=types;this.meta=meta;this.ac=new Map();this.stand='start';this.bij=()=>{};this.beurt=0;this.fout=0;this.laatst=0;this.t0=nu()}
   // bekende positie op dit moment (zelfde som als in de shader)
@@ -22,11 +27,11 @@ export class Lucht{
   onderhoud(){const t=nu();if(this.stand==='opname'){let w=false;for(const a of this.ac.values()){if(!a.r||a.T>1e8)continue;const e=t-a.van;if(e<20)continue;let tau=a.tau+e;const om=tau>a.T;if(om)tau=-Math.min(a.T,600);const n=this.rij(a.r,t,tau,a.T);if(om){n.cx=n.cy=0;n.birth=t;n.spoor=[]}w=true}if(w)this.bij()}
     else{let w=false;for(const[k,a]of this.ac)if(t-a.gezien>75){this.ac.delete(k);w=true}if(w)this.bij()}}
   // --- live
-  async probeer(basis){const c=new AbortController(),k=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`${basis}/v2/lat/53.1/lon/6.6/dist/25`,{signal:c.signal});if(!r.ok)return false;const j=await r.json();return!!(j.ac||j.aircraft)}catch{return false}finally{clearTimeout(k)}}
+  async probeer(basis){try{const j=await haal(basis,'/v2/lat/53.10/lon/6.60/dist/25');return!!(j.ac||j.aircraft)}catch{return false}}
   live(basis,gebied){this.basis=basis;this.stand='live';this.ac.clear();this.bij();this.gebied=gebied;clearTimeout(this.klok);this.rondje()}
   direct(){if(!this.basis)return;clearTimeout(this.klok);this.rondje()}
   stop(){clearTimeout(this.klok);this.basis=null}
-  async rondje(){if(!this.basis||this.loopt)return;this.loopt=true;let wacht=1500;if(!document.hidden){const G=this.gebied(),g=G[this.beurt++%G.length];try{const r=await fetch(`${this.basis}/v2/lat/${g[1].toFixed(2)}/lon/${g[0].toFixed(2)}/dist/${Math.round(g[2])}`);if(!r.ok)throw r.status;this.lees(await r.json(),nu());this.fout=0;this.laatst=nu();this.bij()}catch(e){this.fout++;wacht=Math.min(20000,2500*2**this.fout);this.bij()}wacht=Math.max(wacht,G.length>1?1300:4000)}this.loopt=false;clearTimeout(this.klok);this.klok=setTimeout(()=>this.rondje(),wacht)}
+  async rondje(){if(!this.basis||this.loopt)return;this.loopt=true;let wacht=1500;if(!document.hidden){const G=this.gebied(),g=G[this.beurt++%G.length];try{const j=await haal(this.basis,`/v2/lat/${g[1].toFixed(2)}/lon/${g[0].toFixed(2)}/dist/${Math.round(g[2])}`);this.lees(j,nu());this.fout=0;this.laatst=nu();this.bij()}catch(e){this.fout++;wacht=Math.min(20000,2500*2**this.fout);this.bij()}wacht=Math.max(wacht,G.length>1?1300:4000)}this.loopt=false;clearTimeout(this.klok);this.klok=setTimeout(()=>this.rondje(),wacht)}
 }
 const hash=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)|0;return h};
 // Route en toestelgegevens, alleen opgevraagd voor vluchten die je bekijkt

@@ -1,0 +1,7 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Boven brug</title></head><body><script>
+// Haalt vluchtposities op en geeft ze alleen aan Boven. Hooguit één verzoek per 1,1 seconde.
+const APP='https://lars-daarom.github.io',PAD=/^\/v2\/lat\/-?\d{1,2}(\.\d{1,2})?\/lon\/-?\d{1,3}(\.\d{1,2})?\/dist\/(\d{1,2}|1\d\d|2[0-4]\d|250)$/;let rij=Promise.resolve(),vorig=0;
+addEventListener('message',e=>{const m=e.data;if(e.origin!==APP||e.source!==parent||!m||!PAD.test(m.pad))return;const klaar=x=>parent.postMessage({id:m.id,...x},APP);
+rij=rij.then(async()=>{const w=vorig+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));vorig=Date.now();try{const r=await fetch(m.pad,{cache:'no-store'});klaar(r.ok?{data:await r.json()}:{fout:r.status})}catch{klaar({fout:0})}})});
+if(parent!==window)parent.postMessage({brug:1},APP);
+</script></body></html>

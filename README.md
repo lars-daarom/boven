@@ -16,7 +16,7 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
 ## Live vluchten
 
-Boven haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast.js`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
+Boven haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast/`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
 
 Je kunt ook een eigen bron gebruiken.
 
@@ -28,14 +28,7 @@ node tools/lokaal.mjs
 
 De computer toont een adres dat je op je iPhone of iPad opent. Locatie en offline gebruik werken alleen via https, dus niet op dit adres.
 
-**Overal, via Cloudflare.** Zet eerst in `worker/worker.js` bij `MAG` het adres van je pagina.
-
-```
-cd worker
-npx wrangler deploy
-```
-
-Vul het adres dat je krijgt in bij Weergave, Live vluchten.
+**Een eigen adres.** Vul bij Weergave, Eigen livebron een adres in dat `/v2/lat/…/lon/…/dist/…` beantwoordt in het formaat van adsb.fi en je pagina toelaat via CORS. Een Cloudflare Worker werkt hiervoor niet met adsb.fi, want dat weigert verkeer uit Workers.
 
 ## Aanpassen
 
