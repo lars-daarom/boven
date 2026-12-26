@@ -17,9 +17,9 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 ## Wat je kunt doen
 
 - **Vlucht aantikken.** Je ziet het pad dat hij echt gevlogen heeft, het hoogteverloop, wind en buitentemperatuur, de leeftijd en motoren van het toestel, een foto en bij wie hij waarschijnlijk op de radio zit.
-- **Cockpit.** Het uitzicht vanaf de linkerstoel, nagebouwd uit plek, hoogte, koers en rolhoek. Overdag satellietbeeld met reliëf, 's nachts de verlichting van echte wegen onder de sterren en maan van dat moment. Zonder wolken. Sleep om rond te kijken.
+- **Cockpit.** Het uitzicht vanaf de linkerstoel, nagebouwd uit plek, hoogte, koers en rolhoek. Overdag satellietbeeld met reliëf, 's nachts de verlichting van echte wegen onder de sterren en maan van dat moment. Zonder wolken. Daaronder de twee schermen die een piloot gebruikt: vlieginstrument en navigatie.
 - **Luchthaven aantikken.** Aankomsten, vertrek, weer en radiofrequenties. De lijst komt uit live posities binnen 470 km en is dus geen dienstregeling.
-- **Weergave.** Standaard, satelliet of reliëf, en bij elk vliegtuig niets, het nummer of een kaartje met logo.
+- **Weergave.** Standaard, satelliet of reliëf, en bij elk vliegtuig niets, het nummer of het logo.
 
 Geluid van de verkeersleiding zit niet in de app. LiveATC.net staat gebruik van zijn streams in andere apps niet toe, dus Boven opent daar de juiste pagina.
 

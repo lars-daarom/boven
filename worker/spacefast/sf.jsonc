@@ -5,7 +5,7 @@
     { "source": "/spoor/:hex", "destination": "https://api.adsb.lol/1/trace/full/:hex", "cache": "shared" },
     { "source": "/spoorkort/:hex", "destination": "https://api.adsb.lol/1/trace/recent/:hex", "cache": "shared" },
     { "source": "/toestel/:hex", "destination": "https://airport-data.com/api/ac_info.json?m=:hex", "cache": "shared" },
-    { "source": "/foto/:hex", "destination": "https://airport-data.com/api/ac_thumb.json?n=1&m=:hex", "cache": "shared" },
+    { "source": "/foto/:hex", "destination": "https://airport-data.com/api/ac_thumb.json?n=6&m=:hex", "cache": "shared" },
     { "source": "/metar/:icao", "destination": "https://aviationweather.gov/api/data/metar?format=json&ids=:icao", "cache": "shared" }
   ],
   "headers": [
