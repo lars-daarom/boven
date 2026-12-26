@@ -14,6 +14,15 @@ Zie wat er boven je vliegt. Een webapp voor iPhone en iPad, met 54 eigen 3D-mode
 
 GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
+## Wat je kunt doen
+
+- **Vlucht aantikken.** Je ziet het pad dat hij echt gevlogen heeft, het hoogteverloop, wind en buitentemperatuur, de leeftijd en motoren van het toestel, een foto en bij wie hij waarschijnlijk op de radio zit.
+- **Cockpit.** Het uitzicht vanaf de linkerstoel, nagebouwd uit plek, hoogte, koers en rolhoek. Overdag satellietbeeld met reliëf, 's nachts de verlichting van echte wegen onder de sterren en maan van dat moment. Zonder wolken. Sleep om rond te kijken.
+- **Luchthaven aantikken.** Aankomsten, vertrek, weer en radiofrequenties. De lijst komt uit live posities binnen 470 km en is dus geen dienstregeling.
+- **Weergave.** Standaard, satelliet of reliëf, en bij elk vliegtuig niets, het nummer of een kaartje met logo.
+
+Geluid van de verkeersleiding zit niet in de app. LiveATC.net staat gebruik van zijn streams in andere apps niet toe, dus Boven opent daar de juiste pagina.
+
 ## Live vluchten
 
 Boven haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast/`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
@@ -44,4 +53,4 @@ npm run build
 
 ## Bronnen
 
-Kaart: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), gegevens van [OpenStreetMap](https://www.openstreetmap.org/copyright). Vluchten: [adsb.fi](https://adsb.fi) (alleen persoonlijk, niet-commercieel gebruik) en [adsb.lol](https://adsb.lol) (ODbL). Routes: [adsbdb](https://www.adsbdb.com). Luchthavens: [OurAirports](https://ourairports.com). Maatschappijen: [OpenFlights](https://openflights.org) (ODbL). Kaartmotor: [MapLibre](https://maplibre.org). Font buiten Apple-apparaten: [Allo](https://allo.joshpuckett.me) (OFL).
+Kaart: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), gegevens van [OpenStreetMap](https://www.openstreetmap.org/copyright). Vluchten: [adsb.fi](https://adsb.fi) (alleen persoonlijk, niet-commercieel gebruik) en [adsb.lol](https://adsb.lol) (ODbL). Routes: [adsbdb](https://www.adsbdb.com). Luchthavens: [OurAirports](https://ourairports.com). Maatschappijen: [OpenFlights](https://openflights.org) (ODbL). Vliegpad: adsb.lol (ODbL, 500 vluchten per dag zonder sleutel). Bouwjaar en uitvoering: [airport-data.com](https://airport-data.com). Foto's: [Wikimedia Commons](https://commons.wikimedia.org) en airport-data.com, met naam en link bij de foto. Satelliet: [EOxCloudless](https://cloudless.eox.at) van EOX IT Services GmbH, bevat bewerkte Copernicus Sentinel-gegevens 2024 (CC BY-NC-SA 4.0). Reliëf: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) op AWS. Vliegveldweer: [Aviation Weather Center](https://aviationweather.gov). Sterren: [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3, © Olaf Frohn). Logo's: Wikimedia Commons, zie `data/logo/bronnen.json`; het blijven merken van de maatschappijen. Kaartmotor: [MapLibre](https://maplibre.org). Font buiten Apple-apparaten: [Allo](https://allo.joshpuckett.me) (OFL).

@@ -1,7 +1,9 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Boven brug</title></head><body><script>
-// Haalt vluchtposities op en geeft ze alleen aan Boven. Hooguit één verzoek per 1,1 seconde.
-const APP='https://lars-daarom.github.io',PAD=/^\/v2\/lat\/-?\d{1,2}(\.\d{1,2})?\/lon\/-?\d{1,3}(\.\d{1,2})?\/dist\/(\d{1,2}|1\d\d|2[0-4]\d|250)$/;let rij=Promise.resolve(),vorig=0;
-addEventListener('message',e=>{const m=e.data;if(e.origin!==APP||e.source!==parent||!m||!PAD.test(m.pad))return;const klaar=x=>parent.postMessage({id:m.id,...x},APP);
-rij=rij.then(async()=>{const w=vorig+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));vorig=Date.now();try{const r=await fetch(m.pad,{cache:'no-store'});klaar(r.ok?{data:await r.json()}:{fout:r.status})}catch{klaar({fout:0})}})});
-if(parent!==window)parent.postMessage({brug:1},APP);
+// Haalt vluchtgegevens op en geeft ze alleen aan Boven. Per bron hooguit één verzoek per 1,1 seconde.
+const APP='https://lars-daarom.github.io',PAD=[/^\/v2\/lat\/-?\d{1,2}(\.\d{1,2})?\/lon\/-?\d{1,3}(\.\d{1,2})?\/dist\/(\d{1,2}|1\d\d|2[0-4]\d|250)$/,/^\/spoor(kort)?\/[0-9a-f]{6}$/,/^\/(toestel|foto)\/[0-9A-F]{6}$/,/^\/metar\/[A-Z0-9]{4}$/],rij=PAD.map(()=>Promise.resolve()),vorig=PAD.map(()=>0);
+// Van een dagspoor gaat alleen de laatste vlucht door: tijd, plek, hoogte, snelheid
+function knip(d){const T=d.trace||[];let b=T.length-1;while(b>0&&!(T[b][6]&2)&&T[b][0]-T[b-1][0]<2400)b--;return{t0:d.timestamp,desc:d.desc,ownOp:d.ownOp,year:d.year,p:T.slice(b).map(p=>[Math.round(p[0]),p[1],p[2],p[3]==='ground'?0:p[3],p[4],p[5]])}}
+addEventListener('message',e=>{const m=e.data;if(e.origin!==APP||e.source!==parent||!m)return;const i=PAD.findIndex(r=>r.test(m.pad));if(i<0)return;const klaar=x=>parent.postMessage({id:m.id,...x},APP);
+rij[i]=rij[i].then(async()=>{const w=vorig[i]+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));vorig[i]=Date.now();try{const r=await fetch(m.pad,{cache:i?'default':'no-store'});if(!r.ok)return klaar({fout:r.status});const d=await r.json();klaar({data:i===1?knip(d):d})}catch{klaar({fout:0})}})});
+if(parent!==window)parent.postMessage({brug:2},APP);
 </script></body></html>
