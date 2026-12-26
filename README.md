@@ -4,6 +4,8 @@
 
 Zie wat er boven je vliegt. Een webapp voor iPhone en iPad, met 54 eigen 3D-modellen en een glazen interface die de kaart breekt.
 
+![Boven op iPhone](bron/schermen.png)
+
 ## Op je iPhone of iPad
 
 1. Open de pagina in Safari.

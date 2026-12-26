@@ -3,7 +3,7 @@ export const PALET={licht:{zee:'#7dbde3',land:'#c3d8ae',bos:'#b1cc9c',stad:'#cbd
  donker:{zee:'#0b2233',land:'#173543',bos:'#143a40',stad:'#1d3f4e',zand:'#24434a',ijs:'#2b4a59',weg:'#21485a',weg2:'#1b3f4f',grens:'#3f6b7f',baan:'#6d93a5',veld:'#1c4150',pand:'#1f4454',tekst:'#c4dbe6',halo:'#12303d',zeet:'#5f94b0',route:'#ff7a3d'}};
 export function stijl(t){const k=PALET[t],v=(id,sl,type,paint,x={})=>({id,source:'o','source-layer':sl,type,paint,...x}),nm=['coalesce',['get','name:nl'],['get','name:latin'],['get','name']],F=['-apple-system','system-ui','Allo','sans-serif'],z=(...a)=>['interpolate',['linear'],['zoom'],...a],kl=(...c)=>['in',['get','class'],['literal',c]];
  const tk=(id,sl,f,size,x={},p={})=>v(id,sl,'symbol',{'text-color':k.tekst,'text-halo-color':k.halo,'text-halo-width':1.4,'text-halo-blur':.4,...p},{filter:f,layout:{'text-field':nm,'text-font':F,'text-size':size,'text-max-width':8,'text-padding':8,...x}});
- return{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.55,4,.35,5.5,0]},light:{anchor:'map',position:[1.5,320,60]},
+ return{version:8,projection:{type:'globe'},sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,t==='donker'?.6:.25,4,.2,5.5,0]},light:{anchor:'map',position:[1.5,320,60]},
  sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},route:{type:'geojson',data:leeg},spoor:{type:'geojson',data:leeg},ik:{type:'geojson',data:leeg}},
  layers:[{id:'bg',type:'background',paint:{'background-color':k.land}},
  v('bos','landcover','fill',{'fill-color':['match',['get','class'],'wood',k.bos,'ice',k.ijs,'sand',k.zand,k.land],'fill-opacity':z(4,.9,9,1)},{filter:kl('wood','ice','sand')}),
