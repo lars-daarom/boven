@@ -16,7 +16,9 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
 ## Live vluchten
 
-De gratis bronnen (adsb.fi en adsb.lol) laten een browser niet rechtstreeks toe. Zonder tussenstation toont Boven een opname van echte vluchten boven Noordwest-Europa van 26 december 2026. Er zijn twee manieren om live te gaan.
+Boven haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast.js`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
+
+Je kunt ook een eigen bron gebruiken.
 
 **Thuis, op je eigen wifi.** Je hebt alleen [Node.js](https://nodejs.org) 20 of nieuwer nodig.
 
