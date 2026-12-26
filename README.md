@@ -18,6 +18,7 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
 - **Vlucht aantikken.** Je ziet het pad dat hij echt gevlogen heeft, het hoogteverloop, wind en buitentemperatuur, de leeftijd en motoren van het toestel, een foto en bij wie hij waarschijnlijk op de radio zit.
 - **Cockpit.** Het uitzicht vanaf de linkerstoel, nagebouwd uit plek, hoogte, koers en rolhoek. Overdag satellietbeeld met reliëf, 's nachts de verlichting van echte wegen onder de sterren en maan van dat moment. Zonder wolken. Daaronder de twee schermen die een piloot gebruikt: vlieginstrument en navigatie.
+- **Uit het raam.** Het uitzicht van een passagier, met een 3D-vleugel en de tipvorm die bij het toesteltype hoort. De vleugel is neutraal wit; oudere A320's kunnen in het echt andere tips hebben.
 - **Luchthaven aantikken.** Aankomsten, vertrek, weer en radiofrequenties. De lijst komt uit live posities binnen 470 km en is dus geen dienstregeling.
 - **Filters.** Op soort, maatschappij, hoogte, snelheid en lucht of grond.
 - **Zoeken.** Vluchtnummer, maatschappij, stad, type of registratie. Wat past licht meteen op de kaart op.
