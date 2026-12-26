@@ -89,3 +89,4 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 
 .wsoort{margin:0 0 14px}.wsoort button{font-size:14px;letter-spacing:-.01em}.drie dt{min-height:0}.jet{margin:-4px 0 14px}.verder .leeg{margin:4px 0 0}.rij small+small{color:var(--accent);margin-top:1px}
 .stilstaand .vier,.stilstaand .twee,.stilstaand .raamk{display:none}
+.verder .rij small{white-space:normal}
