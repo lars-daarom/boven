@@ -2,6 +2,8 @@
   // Alleen deze paden worden doorgegeven, allemaal openbare vluchtgegevens
   "rewrites": [
     { "source": "/v2/lat/:lat/lon/:lon/dist/:dist", "destination": "https://opendata.adsb.fi/api/v2/lat/:lat/lon/:lon/dist/:dist", "cache": "shared" },
+    { "source": "/zoek/reg/:reg", "destination": "https://opendata.adsb.fi/api/v2/registration/:reg" },
+    { "source": "/zoek/roep/:roep", "destination": "https://opendata.adsb.fi/api/v2/callsign/:roep" },
     { "source": "/spoor/:hex", "destination": "https://api.adsb.lol/1/trace/full/:hex", "cache": "shared" },
     { "source": "/spoorkort/:hex", "destination": "https://api.adsb.lol/1/trace/recent/:hex", "cache": "shared" },
     { "source": "/toestel/:hex", "destination": "https://airport-data.com/api/ac_info.json?m=:hex", "cache": "shared" },

@@ -1,16 +1,16 @@
 <img src="icoon/192.png" width="96" alt="">
 
-# Boven
+# Above
 
 Zie wat er boven je vliegt. Een webapp voor iPhone en iPad, met 54 eigen 3D-modellen en een glazen interface die de kaart breekt.
 
-![Boven op iPhone](bron/schermen.png)
+![Above op iPhone](bron/schermen.png)
 
 ## Op je iPhone of iPad
 
 1. Open https://lars-daarom.github.io/boven/ in Safari.
 2. Tik op Deel en kies **Zet op beginscherm**. Laat **Open als webapp** aan staan.
-3. Open Boven vanaf je beginscherm. Hij draait dan schermvullend en ook zonder internet.
+3. Open Above vanaf je beginscherm. Hij draait dan schermvullend en ook zonder internet.
 
 GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
@@ -21,18 +21,21 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 - **Cockpit.** Het uitzicht vanaf de linkerstoel, nagebouwd uit plek, hoogte, koers en rolhoek. Overdag satellietbeeld met reliëf, 's nachts de verlichting van echte wegen onder de sterren en maan van dat moment. Zonder wolken. Daaronder de twee schermen die een piloot gebruikt: vlieginstrument en navigatie.
 - **Uit het raam.** Het uitzicht van een passagier, met een 3D-vleugel en de tipvorm die bij het toesteltype hoort. De vleugel is neutraal wit; oudere A320's kunnen in het echt andere tips hebben.
 - **Luchthaven aantikken.** Aankomsten, vertrek, weer en radiofrequenties. De lijst komt uit live posities binnen 470 km en is dus geen dienstregeling.
-- **Windkaart.** Vliegtuigen meten onderweg de wind. Boven voegt die metingen samen tot een stroming op de hoogte die je kiest. Waar niemand meet blijft de kaart leeg.
+- **Weer op hoogte.** Vliegtuigen meten onderweg wind, temperatuur en luchtdruk. Above maakt daar kaarten van op de hoogte die je kiest, met de straalstroom als die er is. Waar niemand meet blijft de kaart leeg.
+- **Omgevingslicht.** De kaart volgt de echte zonnestand, met schemering, nacht en verlichte wegen en banen. Uit te zetten bij Weergave.
+- **Baanverlichting.** Zoom in op een luchthaven voor randlichten, drempels, naderingslichten en PAPI. De baan in gebruik volgt uit het verkeer, de PAPI uit de daalhoek van het naderende toestel. Het lichtpatroon is het internationale standaardpatroon, niet de exacte uitrusting per baan.
+- **Zoeken.** Op vluchtnummer, registratie, maatschappij, type, stad of luchthavencode, ook buiten de kaart. Van een toestel dat stilstaat zie je de laatste plek.
 - **Filters.** Op soort, maatschappij, hoogte, snelheid en lucht of grond.
 - **Zoeken.** Vluchtnummer, maatschappij, stad, type of registratie. Wat past licht meteen op de kaart op.
-- **Terugkijken.** Van één vlucht het hele pad vanaf vertrek. Van de hele kaart alleen wat Boven zelf heeft gezien zolang de app open is, tot 90 minuten.
+- **Terugkijken.** Van één vlucht het hele pad vanaf vertrek. Van de hele kaart alleen wat Above zelf heeft gezien zolang de app open is, tot 90 minuten.
 - **Taal.** Nederlands en Engels. De app volgt je toestel; bij Weergave kies je zelf. Vertalingen staan in `src/taal.js`.
 - **Weergave.** Standaard, satelliet of reliëf, en bij elk vliegtuig niets, het nummer of het logo.
 
-Geluid van de verkeersleiding zit niet in de app. LiveATC.net staat gebruik van zijn streams in andere apps niet toe, dus Boven opent daar de juiste pagina.
+Geluid van de verkeersleiding zit niet in de app. LiveATC.net staat gebruik van zijn streams in andere apps niet toe, dus Above opent daar de juiste pagina.
 
 ## Live vluchten
 
-Boven haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast/`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
+Above haalt posities op bij adsb.fi via een klein doorgeefadres op Spacefast (`neon-pine.space.fast`, code in `worker/spacefast/`), omdat de bron browsers niet rechtstreeks toelaat. Is die niet bereikbaar, dan toont de app een opname van echte vluchten boven Noordwest-Europa van 26 december 2026 en probeert hij het elke halve minuut opnieuw.
 
 Je kunt ook een eigen bron gebruiken.
 
