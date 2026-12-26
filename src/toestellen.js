@@ -1,0 +1,68 @@
+// Modellen en instanced tekenen. Alle beweging (vliegen, bijsturen, wieken) gebeurt op de videokaart.
+const VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 a_p;layout(location=1) in float a_c;layout(location=2) in float a_s;layout(location=3) in vec3 a_v;
+layout(location=4) in vec4 i_a;layout(location=5) in vec4 i_b;layout(location=6) in vec4 i_c;layout(location=7) in vec4 i_d;
+uniform mat4 uVlak,uBol;uniform vec4 uKlip;uniform float uTrans,uT,uTd,uWereld,uCosC,uPx,uKies,uSchaduw,uAlles;
+out vec3 v_k;out float v_a;
+const float PI=3.14159265;
+vec3 wiek(vec3 p){if(a_s==0.)return p;bool l=a_s>120.;float a=6.2831853*fract(uTd*(l?2.6:a_s*.05)),c=cos(a),s=sin(a);p-=a_v/20000.;if(l)p.xy=mat2(c,s,-s,c)*p.xy;else p.xz=mat2(c,s,-s,c)*p.xz;return p+a_v/20000.;}
+void main(){
+ float age=min(uT-i_b.z,90.);vec2 m=i_a.xy+i_a.zw*age+i_b.xy*exp(-max(age,0.)*1.1);
+ float trk=i_b.w+i_c.x*exp(-max(age,0.)*1.3);
+ float g=clamp((uT-i_c.w)/.55,0.,1.);float pop=1.+2.2*pow(g-1.,3.)+1.2*pow(g-1.,2.);
+ bool kies=i_d.w>1.5;float px=uPx*i_c.y*pop*uAlles*(kies?uKies:1.);float S=px/uWereld;
+ float E=(i_c.z*(kies?mix(1.,uKies,.5):1.)+px*.28)/uWereld*uAlles;
+ vec3 p=wiek(a_p/20000.);vec2 sun=vec2(0.);if(uSchaduw>.5){p.y=0.;sun=vec2(.42,.5)*E;E=0.;}
+ float s=sin(trk),c=cos(trk);vec2 f=vec2(s,-c),r=vec2(c,s);vec2 o=(p.z*f-p.x*r)*S+sun;float h=E+p.y*S;
+ vec4 vl=uVlak*vec4(m+o,h,1.);
+ if(uTrans>0.){
+  float lo=m.x*2.*PI+PI,t=exp(PI-m.y*2.*PI),d=t*t+1.,sl=(t*t-1.)/d,cl=2.*t/d;vec3 A=vec3(sin(lo)*cl,sl,cos(lo)*cl);
+  vec3 oost=normalize(vec3(A.z,0.,-A.x)),noord=cross(A,oost);float q=2.*PI*uCosC;
+  vec4 bo=uBol*vec4(A*(1.+h*q)+(oost*o.x-noord*o.y)*q,1.);gl_Position=uTrans>.999?bo:mix(vl,bo,uTrans);
+  if(dot(A,uKlip.xyz)+uKlip.w<0.)gl_Position=vec4(2.,2.,2.,0.);
+ }else gl_Position=vl;
+ float grijs=a_c;v_k=i_d.rgb*mix(1.,grijs,.92);v_a=1.;
+}`;
+const FS=`#version 300 es
+precision highp float;in vec3 v_k;in float v_a;uniform float uSchaduw,uSA;out vec4 k;void main(){k=uSchaduw>.5?vec4(vec3(0.03,.10,.15)*uSA,uSA):vec4(v_k,1.);}`;
+export function programma(gl,v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');u[a]=gl.getUniformLocation(p,a)}return{p,u}}
+export function vorm(gl,bin){const d=new DataView(bin),nv=d.getUint32(0,true),ni=d.getUint32(4,true),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(bin,8,nv),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(bin,8+nv,ni),gl.STATIC_DRAW);return{vb,ib}}
+export function vormAttr(gl,v){gl.bindBuffer(gl.ARRAY_BUFFER,v.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,v.ib);const S=16;[[0,3,gl.SHORT,false,0],[1,1,gl.UNSIGNED_BYTE,true,6],[2,1,gl.BYTE,false,7],[3,3,gl.SHORT,false,8]].forEach(([l,n,t,q,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,q,S,o)})}
+const F=16;
+export class Vloot{
+  constructor(gl,bin,meta){this.gl=gl;this.meta=meta;this.pr=programma(gl,VS,FS);this.vorm=vorm(gl,bin);this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);vormAttr(gl,this.vorm);this.inst=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);for(let l=4;l<8;l++){gl.enableVertexAttribArray(l);gl.vertexAttribDivisor(l,1)}gl.bindVertexArray(null);this.groep=[];this.data=new Float32Array(F*256);this.n=0}
+  vul(lijst){ // sorteer per model en schrijf in één keer weg
+    const M=this.meta.length,tel=new Uint32Array(M+1);for(const a of lijst)tel[a.m+1]++;for(let i=0;i<M;i++)tel[i+1]+=tel[i];this.groep=[];for(let i=0;i<M;i++)if(tel[i+1]>tel[i])this.groep.push([i,tel[i],tel[i+1]-tel[i]]);
+    if(this.data.length<lijst.length*F)this.data=new Float32Array(Math.ceil(lijst.length*1.4)*F);const d=this.data,w=tel.slice();
+    for(const a of lijst){let o=w[a.m]++*F;d[o++]=a.x;d[o++]=a.y;d[o++]=a.vx;d[o++]=a.vy;d[o++]=a.cx;d[o++]=a.cy;d[o++]=a.t0;d[o++]=a.trk*Math.PI/180;d[o++]=a.dtrk*Math.PI/180;d[o++]=a.maat;d[o++]=a.hpx;d[o++]=a.birth;d[o++]=a.kl[0];d[o++]=a.kl[1];d[o++]=a.kl[2];d[o]=a.kies?2:1}
+    this.n=lijst.length;this.vers=true}
+  teken(o){const gl=this.gl,{p,u}=this.pr;if(!this.n)return;gl.useProgram(p);gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);if(this.vers){gl.bufferData(gl.ARRAY_BUFFER,this.data.subarray(0,this.n*F),gl.DYNAMIC_DRAW);this.vers=false}
+    gl.uniformMatrix4fv(u.uVlak,false,o.vlak);gl.uniformMatrix4fv(u.uBol,false,o.bol);gl.uniform4fv(u.uKlip,o.klip);for(const k of['uTrans','uT','uTd','uWereld','uCosC','uPx','uKies','uAlles','uSA'])gl.uniform1f(u[k],o[k]);
+    gl.disable(gl.CULL_FACE);gl.clearDepth(1);gl.depthMask(true);gl.stencilMask(255);gl.clearStencil(0);gl.clear(gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+    // schaduw: stencil voorkomt donkere vlekken waar schaduwen elkaar raken
+    gl.disable(gl.DEPTH_TEST);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.uSchaduw,1);this.ronde('z');
+    gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.uniform1f(u.uSchaduw,0);this.ronde('i');gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null)}
+  ronde(deel){const gl=this.gl;for(const[m,b,n]of this.groep){for(let l=0;l<4;l++)gl.vertexAttribPointer(4+l,4,gl.FLOAT,false,F*4,b*F*4+l*16);const[o,k]=this.meta[m][deel];gl.drawElementsInstanced(gl.TRIANGLES,k,gl.UNSIGNED_INT,o,n)}}
+}
+// Los atelier voor miniaturen en het grote model in het paneel
+const VS2=`#version 300 es
+precision highp float;layout(location=0) in vec3 a_p;layout(location=1) in float a_c;layout(location=2) in float a_s;layout(location=3) in vec3 a_v;uniform mat3 uR;uniform vec3 uM;uniform vec2 uS;uniform float uTd,uSch;uniform vec3 uK;out vec3 v;
+void main(){vec3 p=a_p/20000.;if(a_s!=0.){bool l=a_s>120.;float a=6.2831853*fract(uTd*(l?2.6:a_s*.05)),c=cos(a),s=sin(a);vec3 o=a_v/20000.;p-=o;if(l)p.xy=mat2(c,s,-s,c)*p.xy;else p.xz=mat2(c,s,-s,c)*p.xz;p+=o;}
+if(uSch>.5)p=vec3(p.x*.92,-.34,p.z*.92);vec3 q=uR*(p-uM);gl_Position=vec4(q.xy*uS,-q.z*.3,1.);v=uK*mix(1.,a_c,.92);}`;
+const FS2=`#version 300 es
+precision highp float;in vec3 v;uniform float uSch;out vec4 k;void main(){k=uSch>.5?vec4(vec3(.02,.09,.14)*uSch*.1,uSch*.1):vec4(v,1.);}`;
+export class Atelier{
+  constructor(bin,meta){this.c=document.createElement('canvas');const gl=this.gl=this.c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:true});this.meta=meta;this.pr=programma(gl,VS2,FS2);this.vorm=vorm(gl,bin);this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);vormAttr(gl,this.vorm)}
+  teken(doel,m,{gier=-.62,kantel=.62,rol=0,kleur=[1,1,1],t=0,vul=.92,schaduw=0,schaal=1}={}){
+    const gl=this.gl,w=doel.width,h=doel.height;if(!w||!h)return;if(this.c.width<w||this.c.height<h){this.c.width=Math.max(w,this.c.width);this.c.height=Math.max(h,this.c.height)}const H=this.c.height;
+    gl.viewport(0,H-h,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,H-h,w,h);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+    const b=this.meta[m].bb,cy=Math.cos(gier),sy=Math.sin(gier),ck=Math.cos(kantel),sk=Math.sin(kantel),cr=Math.cos(rol),sr=Math.sin(rol);
+    const mul=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(A[i*3]*B[j]+A[i*3+1]*B[j+3]+A[i*3+2]*B[j+6]);return o};
+    const Rm=mul([1,0,0,0,ck,-sk,0,sk,ck],mul([cy,0,sy,0,1,0,-sy,0,cy],[cr,-sr,0,sr,cr,0,0,0,1]));let mx=0,my=0;const c=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2];
+    for(let i=0;i<8;i++){const p=[b[i&1?3:0]-c[0],b[i&2?4:1]-c[1],b[i&4?5:2]-c[2]];mx=Math.max(mx,Math.abs(Rm[0]*p[0]+Rm[1]*p[1]+Rm[2]*p[2]));my=Math.max(my,Math.abs(Rm[3]*p[0]+Rm[4]*p[1]+Rm[5]*p[2]))}
+    const s=(this.vast||Math.min(w/2/mx,h/2/my))*vul*schaal,{p,u}=this.pr;gl.useProgram(p);gl.bindVertexArray(this.vao);gl.uniformMatrix3fv(u.uR,true,Rm);gl.uniform3fv(u.uM,c);gl.uniform2f(u.uS,s*2/w,s*2/h);gl.uniform1f(u.uTd,t);gl.uniform3fv(u.uK,kleur);gl.disable(gl.CULL_FACE);
+    if(schaduw){gl.disable(gl.DEPTH_TEST);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.uSch,schaduw);const[o,n]=this.meta[m].z;gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,o);gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND)}
+    gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.uSch,0);const[o,n]=this.meta[m].i;gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,o);
+    const x=doel.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(this.c,0,0,w,h,0,0,w,h)}
+}

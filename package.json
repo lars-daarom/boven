@@ -1,0 +1,1 @@
+{"name":"boven","private":true,"version":"1.0.0","type":"module","scripts":{"build":"node tools/bouw.mjs","lokaal":"node tools/lokaal.mjs"},"license":"MIT","devDependencies":{"esbuild":"^0.28.2","maplibre-gl":"^6.23.1"}}

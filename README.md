@@ -1,0 +1,48 @@
+<img src="docs/icoon/192.png" width="96" alt="">
+
+# Boven
+
+Zie wat er boven je vliegt. Een webapp voor iPhone en iPad, met 54 eigen 3D-modellen en een glazen interface die de kaart breekt.
+
+## Op je iPhone of iPad
+
+1. Open de pagina in Safari.
+2. Tik op Deel en kies **Zet op beginscherm**.
+3. Open Boven vanaf je beginscherm. Hij draait dan schermvullend.
+
+## Live vluchten
+
+De gratis bronnen (adsb.fi en adsb.lol) laten een browser niet rechtstreeks toe. Zonder tussenstation toont Boven een opname van echte vluchten boven Noordwest-Europa van 26 december 2026. Er zijn twee manieren om live te gaan.
+
+**Thuis, op je eigen wifi.** Je hebt alleen [Node.js](https://nodejs.org) 20 of nieuwer nodig.
+
+```
+node tools/lokaal.mjs
+```
+
+De computer toont een adres dat je op je iPhone of iPad opent. Locatie en offline gebruik werken alleen via https, dus niet op dit adres.
+
+**Overal, via Cloudflare.** Zet eerst in `worker/worker.js` bij `MAG` het adres van je pagina.
+
+```
+cd worker
+npx wrangler deploy
+```
+
+Vul het adres dat je krijgt in bij Weergave, Live vluchten.
+
+## Aanpassen
+
+```
+npm install
+npm run build
+```
+
+- `src/toestellen.js`: tekent duizenden toestellen in één keer op de videokaart
+- `src/glas.js`: het glas, met lensrand, vervaging en randlicht
+- `src/app.js`: schermen, veren en bediening
+- `bron/`: Blender-bestanden en scripts voor de modellen, het icoon en de data
+
+## Bronnen
+
+Kaart: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), gegevens van [OpenStreetMap](https://www.openstreetmap.org/copyright). Vluchten: [adsb.fi](https://adsb.fi) (alleen persoonlijk, niet-commercieel gebruik) en [adsb.lol](https://adsb.lol) (ODbL). Routes: [adsbdb](https://www.adsbdb.com). Luchthavens: [OurAirports](https://ourairports.com). Maatschappijen: [OpenFlights](https://openflights.org) (ODbL). Kaartmotor: [MapLibre](https://maplibre.org). Font buiten Apple-apparaten: [Allo](https://allo.joshpuckett.me) (OFL).
