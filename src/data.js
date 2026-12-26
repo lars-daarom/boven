@@ -24,8 +24,9 @@ export class Lucht{
   // --- live
   async probeer(basis){const c=new AbortController(),k=setTimeout(()=>c.abort(),7000);try{const r=await fetch(`${basis}/v2/lat/53.1/lon/6.6/dist/25`,{signal:c.signal});if(!r.ok)return false;const j=await r.json();return!!(j.ac||j.aircraft)}catch{return false}finally{clearTimeout(k)}}
   live(basis,gebied){this.basis=basis;this.stand='live';this.ac.clear();this.bij();this.gebied=gebied;clearTimeout(this.klok);this.rondje()}
+  direct(){if(!this.basis)return;clearTimeout(this.klok);this.rondje()}
   stop(){clearTimeout(this.klok);this.basis=null}
-  async rondje(){if(!this.basis)return;let wacht=1500;if(!document.hidden){const G=this.gebied(),g=G[this.beurt++%G.length];try{const r=await fetch(`${this.basis}/v2/lat/${g[1].toFixed(2)}/lon/${g[0].toFixed(2)}/dist/${Math.round(g[2])}`);if(!r.ok)throw r.status;this.lees(await r.json(),nu());this.fout=0;this.laatst=nu();this.bij()}catch(e){this.fout++;wacht=Math.min(20000,2500*2**this.fout);this.bij()}wacht=Math.max(wacht,G.length>1?1300:4000)}this.klok=setTimeout(()=>this.rondje(),wacht)}
+  async rondje(){if(!this.basis||this.loopt)return;this.loopt=true;let wacht=1500;if(!document.hidden){const G=this.gebied(),g=G[this.beurt++%G.length];try{const r=await fetch(`${this.basis}/v2/lat/${g[1].toFixed(2)}/lon/${g[0].toFixed(2)}/dist/${Math.round(g[2])}`);if(!r.ok)throw r.status;this.lees(await r.json(),nu());this.fout=0;this.laatst=nu();this.bij()}catch(e){this.fout++;wacht=Math.min(20000,2500*2**this.fout);this.bij()}wacht=Math.max(wacht,G.length>1?1300:4000)}this.loopt=false;clearTimeout(this.klok);this.klok=setTimeout(()=>this.rondje(),wacht)}
 }
 const hash=s=>{let h=7;for(const c of s)h=h*31+c.charCodeAt(0)|0;return h};
 // Route en toestelgegevens, alleen opgevraagd voor vluchten die je bekijkt

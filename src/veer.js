@@ -6,4 +6,4 @@ export class Veer{
   stap(dt){let n=Math.max(1,Math.ceil(dt/.006)),h=dt/n;while(n--){this.v+=(-this.k*(this.x-this.doel)-this.c*this.v)*h;this.x+=this.v*h}if(this.rust()){this.x=this.doel;this.v=0}return this.x}
   rust(){return Math.abs(this.x-this.doel)<.004&&Math.abs(this.v)<.02}
 }
-export const klem=(x,a,b)=>Math.min(b,Math.max(a,x)),meng=(a,b,t)=>a+(b-a)*t,trap=(a,b,x)=>{x=klem((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+export const klem=(x,a,b)=>Math.min(b,Math.max(a,x)),meng=(a,b,t)=>a+(b-a)*t,trap=(a,b,x)=>{if(b-a<1e-6)return x>=b?1:0;x=klem((x-a)/(b-a),0,1);return x*x*(3-2*x)};

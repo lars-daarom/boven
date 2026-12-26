@@ -1,5 +1,5 @@
 // App opent ook zonder internet; bekeken kaartdelen blijven bewaard.
-const V='boven-302a699a',K='boven-kaart',S=['./','app.js?v=302a699a','app.css?v=302a699a','kaart-worker.mjs','allo.woff2','manifest.webmanifest','data/vloot.bin','data/vloot.json','data/luchthavens.json','data/maatschappijen.json','data/opname.json','icoon/180.png'];
+const V='boven-375de61e',K='boven-kaart',S=['./','app.js?v=375de61e','app.css?v=375de61e','kaart-worker.mjs','allo.woff2','manifest.webmanifest','data/vloot.bin','data/vloot.json','data/luchthavens.json','data/maatschappijen.json','data/opname.json','icoon/180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(S)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==K).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;

@@ -1,4 +1,4 @@
-<img src="docs/icoon/192.png" width="96" alt="">
+<img src="icoon/192.png" width="96" alt="">
 
 # Boven
 
@@ -8,9 +8,11 @@ Zie wat er boven je vliegt. Een webapp voor iPhone en iPad, met 54 eigen 3D-mode
 
 ## Op je iPhone of iPad
 
-1. Open de pagina in Safari.
-2. Tik op Deel en kies **Zet op beginscherm**.
-3. Open Boven vanaf je beginscherm. Hij draait dan schermvullend.
+1. Open https://lars-daarom.github.io/boven/ in Safari.
+2. Tik op Deel en kies **Zet op beginscherm**. Laat **Open als webapp** aan staan.
+3. Open Boven vanaf je beginscherm. Hij draait dan schermvullend en ook zonder internet.
+
+GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 
 ## Live vluchten
 
