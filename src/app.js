@@ -174,7 +174,7 @@ function station(a){if(!havens.length||!Object.keys(freq).length)return null;con
   const n=rij.find(o=>o.x[6]>0)||rij[0],nb=p[1]>49.4&&p[1]<54.8&&p[0]>2.4&&p[0]<9;if(h>=24500&&nb)return{naam:'Maastricht Upper Area Control',f:[],icao:n?.x[1]||''};if(h<24500){const c=rij.find(o=>freq[o.x[1]].c);if(c)return uit(c,'c','radar')}return{naam:_('Verkeersleiding voor en-routeverkeer'),f:[],icao:n?.x[1]||''}}
 
 // ---------- luchthaven: wat er nu onderweg is en net vertrokken
-function zetBord(i){const l=stijl('licht',inst.soort,i).layers.find(l=>l.id==='havent');for(const k of['icon-image','symbol-sort-key'])map.setLayoutProperty('havent',k,l.layout[k]);map.setPaintProperty('havent','text-color',l.paint['text-color'])}
+function zetBord(i){const l=stijl('licht',inst.soort,i).layers.find(l=>l.id==='havent');for(const k of['icon-image','text-size','symbol-sort-key'])map.setLayoutProperty('havent',k,l.layout[k]);map.setPaintProperty('havent','text-color',l.paint['text-color'])}
 const bord=c=>`<span class="bord"><i>${I.toestel}</i>${esc(c)}</span>`;
 function havenUit(){S.haven=null;S.hset=null;zetBord('');ververs()}
 function naarHaven(iata){const h=HI.get(iata);if(h)kiesHaven(h);else if(iata)meld(_('Deze luchthaven staat nog niet op de kaart.'))}
@@ -280,7 +280,10 @@ function omtrek(a){const o=laag.o;if(!o)return null;const kies=a.id===S.vlucht,p
   const n=P(b[5],0,0),s=P(b[2],0,.03),v=P(-.1,b[3],.02),u=P(-.1,b[0],.02),k=P(b[2]*.92,0,b[4]),m=P(0,0,0);if([n,s,v,u,k,m].some(p=>p.x<-900))return null;const span=Math.max(Math.hypot(n.x-s.x,n.y-s.y),Math.hypot(v.x-u.x,v.y-u.y));return{m,L:[[n,s],[v,u],[s,k]],n,s,dik:Math.max(1.5,px*.055),span,x0:Math.min(n.x,s.x,v.x,u.x,k.x),x1:Math.max(n.x,s.x,v.x,u.x,k.x),y0:Math.min(n.y,s.y,v.y,u.y,k.y),y1:Math.max(n.y,s.y,v.y,u.y,k.y)}}
 // verste punt van de omtrek in richting d, alleen over de breedte die het label beslaat
 function steun(O,c,d,half){const g=d[1]?'x':'y',v=d[1]?'y':'x',t=d[1]||d[0];let u=c[v]*t;for(const[a,b]of O.L){const lo=c[g]-half,hi=c[g]+half,A=a[g],B=b[g];let t0=0,t1=1;if(Math.abs(B-A)<1e-3){if(A<lo||A>hi)continue}else{const p=(lo-A)/(B-A),q=(hi-A)/(B-A);t0=Math.max(0,Math.min(p,q));t1=Math.min(1,Math.max(p,q));if(t0>t1)continue}for(const k of[t0,t1])u=Math.max(u,(a[v]+(b[v]-a[v])*k)*t)}return u*t+O.dik*t}
-function labels(dt=.016){const z=map.getZoom(),L=inst.labels==='logo',aan=inst.labels!=='uit'&&z>=(L?6.4:7.6),zw=trap(L?6.4:7.6,L?6.9:8.1,z);let n=0;const vak=[],vol=[],nuL=new Set(),lijst=aan&&S.lbl?S.lbl:S.vlucht&&lucht.ac.has(S.vlucht)?[lucht.ac.get(S.vlucht)]:[],paneel=open()?{x0:breed?G.ox:0,x1:breed?G.ox+G.ow:vw,y0:vh-G.ob-V.h.x,y1:vh}:{x0:G.tx,x1:G.tx+G.tw+70,y0:vh-G.tb-62,y1:vh-G.tb},vast=[paneel,...[G.st,G.kn].filter(Boolean).map(q=>({x0:q.x,x1:q.x+q.w,y0:q.y,y1:q.y+q.h}))],K=[];
+// de codes van luchthavens blijven vrij: vluchtlabels wijken ervoor uit
+let bordT=0,bordL=[];
+function borden(){const t=performance.now();if(t-bordT>400&&map.getLayer('havent')){bordT=t;bordL=[...new Set(map.queryRenderedFeatures({layers:['havent']}).map(f=>f.properties.i))].map(i=>HI.get(i)).filter(Boolean)}return bordL.map(h=>{const p=map.project([h[5],h[4]]),k=S.haven?.[0]===h[0],b=k?30:15;return{x0:p.x-b,x1:p.x+b,y0:p.y+7,y1:p.y+(k?33:24)}})}
+function labels(dt=.016){const z=map.getZoom(),L=inst.labels==='logo',aan=inst.labels!=='uit'&&z>=(L?6.4:7.6),zw=trap(L?6.4:7.6,L?6.9:8.1,z);let n=0;const vak=[],vol=[],nuL=new Set(),lijst=aan&&S.lbl?S.lbl:S.vlucht&&lucht.ac.has(S.vlucht)?[lucht.ac.get(S.vlucht)]:[],paneel=open()?{x0:breed?G.ox:0,x1:breed?G.ox+G.ow:vw,y0:vh-G.ob-V.h.x,y1:vh}:{x0:G.tx,x1:G.tx+G.tw+70,y0:vh-G.tb-62,y1:vh-G.tb},vast=[paneel,...[G.st,G.kn].filter(Boolean).map(q=>({x0:q.x,x1:q.x+q.w,y0:q.y,y1:q.y+q.h}))],K=[],codes=lijst.length?borden():[];
   for(const a of lijst){const kies=a.id===S.vlucht;if(!lucht.ac.has(a.id))continue;const O=omtrek(a);if(!O||O.x1<-20||O.x0>vw+20||O.y1<-20||O.y0>vh+20)continue;vol.push([a.id,O]);if((S.volg&&kies)||(S.haven&&!kies&&(S.vlucht||(S.hset&&!S.hset.has(a.id)))))continue;K.push([a,O,kies])}
   for(const[a,O,kies]of K){if(n>=(L?36:46))break;let l=lbl.get(a.id);const kaart=L||kies,R=kies?S.route:null,t=kaart?L?`l|${kies}`:`k|${Math.round(lucht.hoogte(a)/100)}|${R?.naar.iata}`:'n|'+vnr(a);
     if(!l){const e=document.createElement('span');e.style.opacity=0;$('#labels').append(e);l={e,k:-1,x:0,y:0,o:0,w:0,h:0,t:''};lbl.set(a.id,l)}
@@ -288,7 +291,7 @@ function labels(dt=.016){const z=map.getZoom(),L=inst.labels==='logo',aan=inst.l
     if(!l.w){l.w=l.e.offsetWidth;l.h=l.e.offsetHeight}
     // verder weg is kleiner, net als het toestel zelf
     const sch=kies?1:klem(.62+O.span/95,.8,1),w=l.w*sch,h=l.h*sch,gat=kaart?6*sch+1:2,c={x:(O.x0+O.x1)/2*.35+O.m.x*.65,y:O.m.y};let best=null;
-    KANT.forEach((d,i)=>{const e=steun(O,c,d,(d[1]?w:h)*.46),x=d[0]?e+d[0]*(gat+w/2):c.x,y=d[1]?e+d[1]*(gat+h/2):c.y,B={x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2};let p=d[2]-(l.k===i?1.1:0);if(B.x0<4||B.x1>vw-4||B.y0<sT+2||B.y1>vh-4)p+=6;const raak=(q,m)=>B.x0<q.x1+m&&B.x1>q.x0-m&&B.y0<q.y1+m&&B.y1>q.y0-m;if(vast.some(q=>raak(q,4)))p+=20;if(vak.some(q=>raak(q,3)))p+=20;
+    KANT.forEach((d,i)=>{const e=steun(O,c,d,(d[1]?w:h)*.46),x=d[0]?e+d[0]*(gat+w/2):c.x,y=d[1]?e+d[1]*(gat+h/2):c.y,B={x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2};let p=d[2]-(l.k===i?1.1:0);if(B.x0<4||B.x1>vw-4||B.y0<sT+2||B.y1>vh-4)p+=6;const raak=(q,m)=>B.x0<q.x1+m&&B.x1>q.x0-m&&B.y0<q.y1+m&&B.y1>q.y0-m;if(vast.some(q=>raak(q,4)))p+=20;if(vak.some(q=>raak(q,3)))p+=20;if(codes.some(q=>raak(q,1)))p+=kies?3:20;
       for(const[id,q]of vol)if(id!==a.id&&raak({x0:q.m.x-q.span*.3,x1:q.m.x+q.span*.3,y0:q.m.y-q.span*.3,y1:q.m.y+q.span*.3},0))p+=1.6;
       if(kies){const v=(q,k)=>{const X=q.x-O.m.x,Y=q.y-O.m.y,D=Math.hypot(X,Y)||1;return Math.max(0,(X*d[0]+Y*d[1])/D)*k};p+=v(O.s,1.9)+v(O.n,1.3)}
       if(!best||p<best.p)best={p,i,d,x,y,B}});
