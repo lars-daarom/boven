@@ -72,14 +72,14 @@ const FS2=`#version 300 es
 precision highp float;in vec3 v;uniform float uSch;out vec4 k;void main(){k=uSch>.5?vec4(vec3(.02,.09,.14)*uSch*.1,uSch*.1):vec4(v,1.);}`;
 export class Atelier{
   constructor(bin,meta){this.c=document.createElement('canvas');const gl=this.gl=this.c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,stencil:true,preserveDrawingBuffer:true});this.meta=meta;this.pr=programma(gl,VS2,FS2);this.vorm=vorm(gl,bin);this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);vormAttr(gl,this.vorm)}
-  teken(doel,m,{gier=-.62,kantel=.62,rol=0,kleur=[1,1,1],t=0,vul=.92,schaduw=0,schaal=1}={}){
+  teken(doel,m,{gier=-.62,kantel=.62,rol=0,kleur=[1,1,1],t=0,vul=.92,schaduw=0,schaal=1,R=null,maat=0}={}){
     const gl=this.gl,w=doel.width,h=doel.height;if(!w||!h)return;if(this.c.width<w||this.c.height<h){this.c.width=Math.max(w,this.c.width);this.c.height=Math.max(h,this.c.height)}const H=this.c.height;
     gl.viewport(0,H-h,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,H-h,w,h);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
     const b=this.meta[m].bb,cy=Math.cos(gier),sy=Math.sin(gier),ck=Math.cos(kantel),sk=Math.sin(kantel),cr=Math.cos(rol),sr=Math.sin(rol);
     const mul=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(A[i*3]*B[j]+A[i*3+1]*B[j+3]+A[i*3+2]*B[j+6]);return o};
     const Rm=mul([1,0,0,0,ck,-sk,0,sk,ck],mul([cy,0,sy,0,1,0,-sy,0,cy],[cr,-sr,0,sr,cr,0,0,0,1]));let mx=0,my=0;const c=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2];
     for(let i=0;i<8;i++){const p=[b[i&1?3:0]-c[0],b[i&2?4:1]-c[1],b[i&4?5:2]-c[2]];mx=Math.max(mx,Math.abs(Rm[0]*p[0]+Rm[1]*p[1]+Rm[2]*p[2]));my=Math.max(my,Math.abs(Rm[3]*p[0]+Rm[4]*p[1]+Rm[5]*p[2]))}
-    const s=(this.vast||Math.min(w/2/mx,h/2/my))*vul*schaal,{p,u}=this.pr;gl.useProgram(p);gl.bindVertexArray(this.vao);gl.uniformMatrix3fv(u.uR,true,Rm);gl.uniform3fv(u.uM,c);gl.uniform2f(u.uS,s*2/w,s*2/h);gl.uniform1f(u.uTd,t);gl.uniform3fv(u.uK,kleur);gl.disable(gl.CULL_FACE);
+    const s=R?maat:(this.vast||Math.min(w/2/mx,h/2/my))*vul*schaal,{p,u}=this.pr;gl.useProgram(p);gl.bindVertexArray(this.vao);gl.uniformMatrix3fv(u.uR,true,R||Rm);gl.uniform3fv(u.uM,c);gl.uniform2f(u.uS,s*2/w,s*2/h);gl.uniform1f(u.uTd,t);gl.uniform3fv(u.uK,kleur);gl.disable(gl.CULL_FACE);
     if(schaduw){gl.disable(gl.DEPTH_TEST);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.uSch,schaduw);const[o,n]=this.meta[m].z;gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,o);gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND)}
     gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.uSch,0);const[o,n]=this.meta[m].i;gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,o);
     const x=doel.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(this.c,0,0,w,h,0,0,w,h)}

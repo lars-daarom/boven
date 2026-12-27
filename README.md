@@ -24,6 +24,8 @@ GitHub Pages toont de hoofdmap van `main`. Laat die instelling zo staan.
 - **Weer op hoogte.** Vliegtuigen meten onderweg wind, temperatuur en luchtdruk. Above maakt daar kaarten van op de hoogte die je kiest, met de straalstroom als die er is. Waar niemand meet blijft de kaart leeg. De turbulentiekaart is een schatting: hoe onrustig toestellen hun hoogte houden, aangevuld met windverschillen (Ellrod-index).
 - **Omgevingslicht.** De kaart volgt de echte zonnestand, met schemering, nacht en verlichte wegen en banen. Uit te zetten bij Weergave.
 - **Baanverlichting.** Zoom in op een luchthaven voor randlichten, drempels, naderingslichten en PAPI. De baan in gebruik volgt uit het verkeer, de PAPI uit de daalhoek van het naderende toestel. Het lichtpatroon is het internationale standaardpatroon, niet de exacte uitrusting per baan.
+- **Squawk met betekenis.** Codes als 7700, 7600, 7500 en 7000 krijgen uitleg. Codes die alleen een volgnummer zijn, toont de app niet.
+- **Ander verkeer in cockpit en raam.** Je ziet de toestellen om je heen op hun echte plek en hoogte, 's nachts met hun lichten. Tik erop voor de naam. Ver weg zijn ze iets groter getekend dan echt.
 - **Er gebeurt iets.** Tik linksboven op het aantal vluchten: noodcodes, doorstarts, wachtrondjes, snelle dalingen en bijzondere toestellen, herkend in het gebied dat je bekijkt.
 - **Volgen.** Geef een vlucht een ster. Je ziet hem altijd op de kaart en in een eigen lijst, met verwachte landingstijd en een bericht in de app bij vertrek en landing.
 - **Zoeken.** Op vluchtnummer, registratie, maatschappij, type, stad of luchthavencode, ook buiten de kaart. Van een toestel dat stilstaat zie je de laatste plek.
