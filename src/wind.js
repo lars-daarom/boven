@@ -3,17 +3,27 @@ import {programma} from './toestellen.js';
 import {klem,meng} from './veer.js';
 const OM=40075016.686,NX=46,NY=32,OUD=1500;
 export class Windveld{
-  constructor(){this.o=[];this.laatst=new Map();this.g=null}
+  constructor(){this.o=[];this.laatst=new Map();this.tr=new Map();this.g=null}
+  // hoe rustig houdt een toestel zijn hoogte? Spreiding van de stijgsnelheid in vlakke vlucht, omgezet naar 0 (rustig) tot 1 (matig of meer).
+  // Geijkt op een steekproef boven Europa: de helft blijft onder 40 voet per minuut, een op de tien komt boven 70.
+  tril(a,t){if(!(a.alt>10000)||a.vr==null)return null;let l=this.tr.get(a.id);if(!l)this.tr.set(a.id,l=[]);if(!l.length||t-l.at(-1)[0]>2.5)l.push([t,a.vr,a.alt]);while(l.length&&t-l[0][0]>(l.length>12?110:300))l.shift();return this.ruw(a.id)}
+  ruw(id){const l=this.tr.get(id);if(!l||l.length<5||l.at(-1)[0]-l[0][0]<28)return null;let s=0,lo=1e9,hi=-1e9;for(const[,v,h]of l){s+=v;lo=Math.min(lo,h);hi=Math.max(hi,h)}s/=l.length;if(hi-lo>175||Math.abs(s)>140)return null;let q=0;for(const[,v]of l)q+=(v-s)**2;return klem((Math.sqrt(q/l.length)-45)/155,0,1)}
   meet(a){ // bij een bocht of vlak na de start klopt de berekende wind niet
-    const heeft=a.ws!=null&&a.wd!=null&&a.ws<=260,D=a.geo!=null?(a.geo-a.alt)*.3048:null;if((!heeft&&a.oat==null&&D==null)||!(a.alt>800)||Math.abs(a.rol??0)>4)return;const t=Date.now()/1000,l=this.laatst.get(a.id);if(l&&t-l.t<18&&Math.abs(l.h-a.alt)<700)return;const ms=heeft?a.ws*.514444:0,r=heeft?a.wd*Math.PI/180:0,o={id:a.id,x:a.x,y:a.y,h:a.alt*.3048,wind:heeft,u:-ms*Math.sin(r),v:-ms*Math.cos(r),T:a.oat!=null&&Math.abs(a.oat-(a.alt<36089?15-a.alt*.0019812:-56.5))<26?a.oat:null,D:Math.abs(D)<700?D:null,t};this.laatst.set(a.id,{t,h:a.alt});this.o.push(o);if(this.o.length>6000)this.o.splice(0,1500)}
-  snoei(){const g=Date.now()/1000-OUD;if(this.o[0]?.t<g)this.o=this.o.filter(o=>o.t>=g);for(const[k,l]of this.laatst)if(l.t<g)this.laatst.delete(k)}
+    const nuT=Date.now()/1000,R=this.tril(a,nuT);const heeft=a.ws!=null&&a.wd!=null&&a.ws<=260,D=a.geo!=null?(a.geo-a.alt)*.3048:null;if((!heeft&&a.oat==null&&D==null&&R==null)||!(a.alt>800)||Math.abs(a.rol??0)>4)return;const t=Date.now()/1000,l=this.laatst.get(a.id);if(l&&t-l.t<18&&Math.abs(l.h-a.alt)<700)return;const ms=heeft?a.ws*.514444:0,r=heeft?a.wd*Math.PI/180:0,o={id:a.id,x:a.x,y:a.y,h:a.alt*.3048,wind:heeft,u:-ms*Math.sin(r),v:-ms*Math.cos(r),T:a.oat!=null&&Math.abs(a.oat-(a.alt<36089?15-a.alt*.0019812:-56.5))<26?a.oat:null,D:D!=null&&Math.abs(D)<700?D:null,R,t};this.laatst.set(a.id,{t,h:a.alt});this.o.push(o);if(this.o.length>6000)this.o.splice(0,1500)}
+  snoei(){const g=Date.now()/1000-OUD;if(this.o[0]?.t<g)this.o=this.o.filter(o=>o.t>=g);for(const[k,l]of this.laatst)if(l.t<g)this.laatst.delete(k);for(const[k,l]of this.tr)if(!l.length||l.at(-1)[0]<Date.now()/1000-310)this.tr.delete(k)}
   bij(h,B,dh=2300){const t=Date.now()/1000;return this.o.filter(o=>Math.abs(o.h-h)<dh&&(!B||(o.x>B[0]&&o.x<B[2]&&o.y>B[1]&&o.y<B[3]))).map(o=>({...o,w:Math.exp(-(((o.h-h)/600)**2)/2)*Math.exp(-(t-o.t)/600)}))}
   // rasterveld van temperatuur (T, graden) of drukvlak (D, meter boven of onder de standaardhoogte)
-  scalair(B,h,k){this.snoei();const w=B[2]-B[0],hh=B[3]-B[1],ym=(B[1]+B[3])/2,cos=1/Math.cosh(Math.PI*(1-2*ym)),km=1000/(OM*cos),s=Math.max(80*km,w/16),m=s*2.6,val=o=>k==='T'?o.T+(Math.min(o.h,11000)-Math.min(h,11000))*.0065:o.D;let L=this.bij(h,[B[0]-m,B[1]-m,B[2]+m,B[3]+m],k==='T'?1800:2300).filter(o=>o[k]!=null).map(o=>({x:o.x,y:o.y,w:o.w,id:o.id,q:val(o)}));
-    for(let i=0;i<2&&L.length>8;i++){L=L.filter(a=>{let q=0,n=0;for(const b of L){if(b.id===a.id)continue;const d=((a.x-b.x)**2+(a.y-b.y)**2)/(s*s);if(d<4){const g=Math.exp(-d/2)*b.w;q+=b.q*g;n+=g}}return n<.6||Math.abs(a.q-q/n)<(k==='T'?4.5:70)})}
+  scalair(B,h,k){this.snoei();const w=B[2]-B[0],hh=B[3]-B[1],ym=(B[1]+B[3])/2,cos=1/Math.cosh(Math.PI*(1-2*ym)),km=1000/(OM*cos),s=Math.max(80*km,w/16),m=s*2.6,val=o=>k==='T'?o.T+(Math.min(o.h,11000)-Math.min(h,11000))*.0065:o[k];let L=this.bij(h,[B[0]-m,B[1]-m,B[2]+m,B[3]+m],k==='T'?1800:2300).filter(o=>o[k]!=null).map(o=>({x:o.x,y:o.y,w:o.w,id:o.id,q:val(o)}));
+    for(let i=0;i<2&&L.length>8&&k!=='R';i++){L=L.filter(a=>{let q=0,n=0;for(const b of L){if(b.id===a.id)continue;const d=((a.x-b.x)**2+(a.y-b.y)**2)/(s*s);if(d<4){const g=Math.exp(-d/2)*b.w;q+=b.q*g;n+=g}}return n<.6||Math.abs(a.q-q/n)<(k==='T'?4.5:70)})}
     const F=new Float32Array(NX*NY),W=new Float32Array(NX*NY),cx=w/(NX-1),cy=hh/(NY-1);for(const o of L){const i0=Math.max(0,Math.ceil((o.x-m-B[0])/cx)),i1=Math.min(NX-1,Math.floor((o.x+m-B[0])/cx)),j0=Math.max(0,Math.ceil((o.y-m-B[1])/cy)),j1=Math.min(NY-1,Math.floor((o.y+m-B[1])/cy));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=B[0]+i*cx-o.x,dy=B[1]+j*cy-o.y,g=o.w*Math.exp(-(dx*dx+dy*dy)/(2*s*s)),q=j*NX+i;F[q]+=o.q*g;W[q]+=g}}
     let lo=1e9,hi=-1e9;for(let q=0;q<F.length;q++)if(W[q]>1e-4){F[q]/=W[q];if(W[q]>.5){lo=Math.min(lo,F[q]);hi=Math.max(hi,F[q])}}
     return{B,F,W,cx,cy,lo,hi,n:L.length,ac:new Set(L.map(o=>o.id)).size}}
+  // onrust: gemeten trillen, aangevuld met waar de wind per hoogte en per plek sterk verandert (Ellrod-index)
+  // De berekening alleen komt nooit boven 'licht' uit: 'matig' vraagt om toestellen die het echt meten.
+  onrust(B,h){const oud=this.g,kern=this.kern,lees=z=>{this.reken(B,z);return this.g},a=lees(h-600),b=lees(h+600),c=lees(h);this.g=oud;this.kern=kern;const r=this.scalair(B,h,'R'),F=new Float32Array(NX*NY),W=new Float32Array(NX*NY);let lo=1e9,hi=-1e9,top=null;
+    for(let j=0;j<NY;j++){const y=B[1]+j*c.cy,m=OM/Math.cosh(Math.PI*(1-2*y)),dx=c.cx*m,dy=c.cy*m;for(let i=0;i<NX;i++){const q=j*NX+i;let E=0,we=0;if(i&&j&&i<NX-1&&j<NY-1){const l=q-1,z=q+1,n=q-NX,s=q+NX;we=Math.min(a.W[q],b.W[q],c.W[l],c.W[z],c.W[n],c.W[s]);if(we>.5){const ux=(c.U[z]-c.U[l])/(2*dx),vx=(c.V[z]-c.V[l])/(2*dx),uy=(c.U[n]-c.U[s])/(2*dy),vy=(c.V[n]-c.V[s])/(2*dy),def=Math.hypot(ux-vy,vx+uy),sch=Math.hypot(b.U[q]-a.U[q],b.V[q]-a.V[q])/1000;E=klem((def*sch*1e7-4)/16,0,.6)}else we=0}
+      const wr=klem(r.W[q]/.8,0,1),e=klem(we/.8,0,1)*.45,w=wr+e*(1-wr*.5);if(w<.05)continue;F[q]=(r.F[q]*wr+E*e*(1-wr*.5))/w;W[q]=w;if(w>.4){lo=Math.min(lo,F[q]);hi=Math.max(hi,F[q]);if(!top||F[q]>top.v)top={v:F[q],x:B[0]+i*c.cx,y}}}}
+    return{B,F,W,cx:c.cx,cy:c.cy,lo,hi,top,n:r.n,ac:r.ac}}
   // hoogte waar in dit gebied de straalstroom het sterkst is
   straalHoogte(B){const bak=new Map(),t=Date.now()/1000;for(const o of this.o)if(o.wind&&o.h>6500&&t-o.t<1200&&o.x>B[0]&&o.x<B[2]&&o.y>B[1]&&o.y<B[3]){const k=Math.round(o.h/500)*500;(bak.get(k)||bak.set(k,[]).get(k)).push(Math.hypot(o.u,o.v))}let b=null;for(const[h,L]of bak){if(L.length<4)continue;L.sort((x,y)=>y-x);const v=L[Math.min(3,L.length>>3)];if(v>30&&(!b||v>b.v))b={h,v}}return b}
   // de kern van de straalstroom: vanaf het sterkste punt met de stroom mee en ertegenin, steeds naar de hardste wind toe
@@ -30,7 +40,7 @@ export class Windveld{
     this.g={B,U,V,W,cx,cy};return{n:L.length,ac:new Set(L.map(o=>o.id)).size,top}}
   monster(x,y,uit){const g=this.g;if(!g)return 0;const a=(x-g.B[0])/g.cx,b=(y-g.B[1])/g.cy;if(a<0||b<0||a>=NX-1||b>=NY-1)return 0;const i=a|0,j=b|0,f=a-i,h=b-j,q=j*NX+i,k=[(1-f)*(1-h),f*(1-h),(1-f)*h,f*h],p=[q,q+1,q+NX,q+NX+1];let u=0,v=0,w=0;for(let n=0;n<4;n++){const c=k[n]*g.W[p[n]];u+=g.U[p[n]]*c;v+=g.V[p[n]]*c;w+=c}if(w<1e-4)return 0;uit[0]=u/w;uit[1]=v/w;return w}
   // windsnelheid per hoogte rond een punt
-  profiel(x,y,straal=260){const cos=1/Math.cosh(Math.PI*(1-2*y)),s=straal*1000/(OM*cos),t=Date.now()/1000,N=this.o.filter(o=>(o.x-x)**2+(o.y-y)**2<s*s*4),P=[];for(let h=500;h<=13000;h+=500){let u=0,v=0,w=0,T=0,wt=0,D=0,wd=0;for(const o of N){const k=Math.exp(-((o.x-x)**2+(o.y-y)**2)/(2*s*s)*2-((o.h-h)/550)**2/2-(t-o.t)/900);if(o.wind){u+=o.u*k;v+=o.v*k;w+=k}if(o.D!=null){D+=o.D*k;wd+=k}if(o.T!=null){T+=(o.T+(o.h-h)*.0065)*k;wt+=k}}if(w>.25||wt>.2||wd>.2){u/=w||1;v/=w||1;P.push({h,v:w>.25?Math.hypot(u,v):null,van:(Math.atan2(-u,-v)*180/Math.PI+360)%360,T:wt>.2?T/wt:null,D:wd>.2?D/wd:null})}}return{P,N}}
+  profiel(x,y,straal=260){const cos=1/Math.cosh(Math.PI*(1-2*y)),s=straal*1000/(OM*cos),t=Date.now()/1000,N=this.o.filter(o=>(o.x-x)**2+(o.y-y)**2<s*s*4),P=[];for(let h=500;h<=13000;h+=500){let u=0,v=0,w=0,T=0,wt=0,D=0,wd=0,R=0,wr=0;for(const o of N){const k=Math.exp(-((o.x-x)**2+(o.y-y)**2)/(2*s*s)*2-((o.h-h)/550)**2/2-(t-o.t)/900);if(o.wind){u+=o.u*k;v+=o.v*k;w+=k}if(o.D!=null){D+=o.D*k;wd+=k}if(o.R!=null){R+=o.R*k;wr+=k}if(o.T!=null){T+=(o.T+(o.h-h)*.0065)*k;wt+=k}}if(w>.25||wt>.2||wd>.2||wr>.2){u/=w||1;v/=w||1;P.push({h,v:w>.25?Math.hypot(u,v):null,van:(Math.atan2(-u,-v)*180/Math.PI+360)%360,T:wt>.2?T/wt:null,D:wd>.2?D/wd:null,R:wr>.2?R/wr:null})}}return{P,N}}
 }
 const VS=`#version 300 es
 precision highp float;layout(location=0) in vec2 a_q;layout(location=1) in vec4 i_p;layout(location=2) in vec4 i_k;uniform mat4 uVlak,uBol;uniform vec4 uKlip;uniform float uTrans,uWereld,uCosC,uH,uDik;uniform vec2 uVp;out vec4 v_k;out float v_s;const float PI=3.14159265;
@@ -53,6 +63,7 @@ export class Windstroom{
 }
 
 // ---------- kaartlagen: kleurvlak en lijnen van gelijke waarde
+export const OKLEUR=['#3f9c8f','#8cc663','#ffd84d','#ff9636','#e03c3c'];
 export const TKLEUR=['#4b2e9e','#3566cf','#3fa9dc','#7fd6c2','#ffe08a','#ff9a4a','#e8452f'],DKLEUR=['#2f4fb8','#5f93d8','#b9d4e4','#f3dcae','#ee9b52','#d1502f'];
 const mengK=(pal,q)=>{q=klem(q,0,.9999)*(pal.length-1);const i=q|0,f=q-i;return pal[i].map((c,j)=>(meng(c,pal[i+1][j],f)*255)|0)};
 const bron=(F,W,x,y)=>{const i=Math.min(NX-2,x|0),j=Math.min(NY-2,y|0),f=x-i,h=y-j,q=j*NX+i,k=[(1-f)*(1-h),f*(1-h),(1-f)*h,f*h],p=[q,q+1,q+NX,q+NX+1];let v=0,w=0;for(let n=0;n<4;n++)if(W[p[n]]>1e-4){v+=F[p[n]]*k[n]*W[p[n]];w+=W[p[n]]*k[n]}return w>1e-4?[v/w,w]:[0,0]};
