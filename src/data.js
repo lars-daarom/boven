@@ -28,7 +28,7 @@ export class Lucht{
   async opname(){this.stand='opname';this.leef.clear();this.op??=await(await fetch('data/opname.json')).json();const t=nu();for(const r of this.op.ac){if(r[3]==='TWR')continue;const lucht=r[6]>0&&r[7]>40;let T=lucht?600+Math.abs(hash(r[0]))%1500:1e9;if(lucht&&Math.abs(r[9])>250)T=Math.min(T,Math.max(45,(r[9]<0?r[6]/-r[9]:(41000-r[6])/r[9])*60));this.rij(r,t,0,T)}this.bij()}
   rij(r,t,tau,T){const g=r[7]*.514444*tau/1000,h=r[8]*Math.PI/180,lat=r[4]+g*Math.cos(h)/111.2,lon=r[5]+g*Math.sin(h)/(111.2*Math.cos(r[4]*Math.PI/180));const a=this.zet({id:r[0],roep:r[1],reg:r[2],type:r[3],cat:r[11],lat,lon,alt:r[6]>0?Math.max(200,r[6]+r[9]/60*tau):0,gs:r[7],trk:r[8],vr:r[9],sq:r[10]},t);a.r=r;a.T=T;a.tau=tau;a.van=t;return a}
   onderhoud(){const t=nu();if(this.stand==='opname'){let w=false;for(const a of this.leef.values()){if(!a.r||a.T>1e8)continue;const e=t-a.van;if(e<20)continue;let tau=a.tau+e;const om=tau>a.T;if(om)tau=-Math.min(a.T,600);const n=this.rij(a.r,t,tau,a.T);if(om){n.cx=n.cy=0;n.birth=t;n.spoor=[]}w=true}if(w)this.bij()}
-    else{let w=false;for(const[k,a]of this.leef)if(t-a.gezien>75&&!a.vast){this.leef.delete(k);w=true}if(w)this.bij()}}
+    else{let w=false;for(const[k,a]of this.leef)if(t-a.gezien>(a.ster?420:75)&&!a.vast){this.leef.delete(k);w=true}if(w)this.bij()}}
   // --- live
   async probeer(basis){try{const j=await haal(basis,'/v2/lat/53.10/lon/6.60/dist/25');return!!(j.ac||j.aircraft)}catch{return false}}
   live(basis,gebied){this.basis=basis;bron.basis=basis;this.stand='live';this.leef.clear();this.bij();this.gebied=gebied;clearTimeout(this.klok);this.rondje()}
